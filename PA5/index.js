@@ -7,7 +7,7 @@ const app = express();
 
 app.use(express.json());
 
-const TEMPERATURE_LIMIT = 30;
+const SOUND_LIMIT = 90;
 const ALERT_COOLDOWN = 5 * 60 * 1000;
 
 let lastAlertTime = 0;
@@ -47,23 +47,23 @@ app.get("/test-sms", async (req, res) => {
 });
 
 app.post("/sensor-data", async (req, res) => {
-    const temperature = req.body.temperature;
+    const soundLevel = req.body.soundLevel;
 
     if (
-        typeof temperature !== "number" ||
-        !Number.isFinite(temperature)
+        typeof soundLevel !== "number" ||
+        !Number.isFinite(soundLevel)
     ) {
         return res.status(500).json({
-            error: "Invalid temperature"
+            error: "Invalid sound level"
         });
     }
 
-    console.log("Temperature:", temperature);
+    console.log("Sound Level:", soundLevel);
 
     const now = Date.now();
 
     if (
-        temperature > TEMPERATURE_LIMIT &&
+        soundLevel > SOUND_LIMIT &&
         !alertInProgress &&
         now - lastAlertTime >= ALERT_COOLDOWN
     ) {
@@ -81,20 +81,10 @@ app.post("/sensor-data", async (req, res) => {
 
     res.json({
         success: true,
-        temperature: temperature
+        soundLevel: soundLevel
     });
 });
 
 app.listen(3000, () => {
     console.log("Server running on port 3000");
 });
-
-/* 
-The application requires the libraries we had installed and then receives the information 
-needed to log in to Twilio from the .env file
-The SMS message triggers when the value sent with the curl request is over 30
-since that is what we hard-coded as our limit. The cooldown prevents the multiple notifications by
-using the "await" function(?)
-It basically stops the sendTextMessage while the alert time is still in the 5 minute cooldown and waits
-until that is over to even accept another request
-*/
