@@ -1,9 +1,9 @@
 const mysql = require('mysql2/promise');
 const pool = mysql.createPool({      
-    host: "yourhost.example.com",      
-    user: "your_username",  
-    password: "your_password",      
-    database: "your_database",      
+    host: "student-databases.cvode4s4cwrc.us-west-2.rds.amazonaws.com",      
+    user: "JADEDOMINGUEZ",  
+    password: "vWBp0yWtR9QxJYTl1Xxz4BwKAmmynhm3rIf",      
+    database: "JADEDOMINGUEZ",      
     waitForConnections: true,      
     connectionLimit: 3,      
     maxIdle: 10,  
