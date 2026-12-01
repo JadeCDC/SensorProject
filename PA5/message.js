@@ -1,5 +1,5 @@
-const twilio = require("twilio");
-
+require("twilio").config();
+require("dotenv").config();
 app.use(express.json());
 
 const SOUND_LIMIT = 90;
@@ -81,4 +81,4 @@ app.post("/sensor-data", async (req, res) => {
     });
 });
 
-export { sendSMS };
+module.exports = { sendSMS };

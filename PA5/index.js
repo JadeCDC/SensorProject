@@ -1,5 +1,3 @@
-require("dotenv").config();
-
 const express = require("express");
 import { sendSMS } from "./message.js";
 const connection = require("./connection.js");
@@ -24,8 +22,6 @@ app.get("/api/sensor", async (req, res) => {
         });
     }
 });
-
-
 
 app.listen(3000, () => {
     console.log("Server running on port 3000");
