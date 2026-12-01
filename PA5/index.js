@@ -93,15 +93,11 @@ app.post("/sensor-data", async (req, res) => {
 
 //start mysql
 
-const express = require("express");
-const connection = require("./connection.js")
-const app = express();
-
 app.get("/api/sensor", async (req, res) => {
     try {
         const results = await connection.query(`
-            SELECT id, temperature, humidity, recorded_at
-            FROM sensor_readings
+            SELECT id, recorded_at, brightness, volume
+            FROM readings
             ORDER BY recorded_at ASC
         `);
         res
