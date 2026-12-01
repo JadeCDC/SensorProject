@@ -2,13 +2,17 @@ require("dotenv").config();
 
 const express = require("express");
 const twilio = require("twilio");
+const connection = require("./connection.js");
 
 const app = express();
+
+//start twilio
 
 app.use(express.json());
 
 const SOUND_LIMIT = 90;
-const ALERT_COOLDOWN = 5 * 60 * 1000;
+const ALERT_COOLDOWN = 30 * 1000;
+
 
 let lastAlertTime = 0;
 let alertInProgress = false;
@@ -84,6 +88,35 @@ app.post("/sensor-data", async (req, res) => {
         soundLevel: soundLevel
     });
 });
+
+//end twilio
+
+//start mysql
+
+const express = require("express");
+const connection = require("./connection.js")
+const app = express();
+
+app.get("/api/sensor", async (req, res) => {
+    try {
+        const results = await connection.query(`
+            SELECT id, temperature, humidity, recorded_at
+            FROM sensor_readings
+            ORDER BY recorded_at ASC
+        `);
+        res
+.setHeader('Access-Control-Allow-Origin', '*')
+.json(results);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: "Unable to retrieve sensor data"
+        });
+    }
+});
+
+
+//end mysql
 
 app.listen(3000, () => {
     console.log("Server running on port 3000");
