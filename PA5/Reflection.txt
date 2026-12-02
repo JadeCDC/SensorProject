@@ -1,0 +1,15 @@
+1. What are the benefits of organizing the Twilio functionality into a separate JavaScript module instead of placing it directly into your Express application?
+	it makes the code easier to work with. it becomes much easier to read and reuse plus you can share it and collaborate with others more easily
+
+2. How did you use import and export to integrate the Twilio functionality into your final project?
+	I created a function in a separate js file that used the credentials found in my .env file to send the text message; i then imported that into index.js and was able to call it from there. I also imported my .env values for twilio
+
+3. What functionality did you choose to keep internal to your Twilio module, and why?
+	the function to actually send the text message. that function accesses the .env file that has my credentials on it, having it on a separate file give a little extra security in my opinion
+
+4. How does your implementation demonstrate separation of concerns?
+	the message.js file knows how to send a message and thats it, making it able to be reused if needed while still separated from the rest of the code
+	
+
+5. How could the Twilio module be reused elsewhere in your final project?
+	right now i have it send an alert when you shake the sensor too fast, but it could send another one when the brightness sensor is maxxed out
