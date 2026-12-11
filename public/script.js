@@ -138,7 +138,32 @@ async function updateAverageChart() {
     averageChart.update();
 }
 
-// ---------- Start everything ----------
+const dayChart = new Chart(document.getElementById("dayChart"), {
+  type: "line",
+  data: { labels: [], datasets: [
+    { label: "Temperature (°C)", data: [], borderColor: "#D1345B", yAxisID: "yTemp", pointRadius: 0 },
+    { label: "Light Level", data: [], borderColor: "#1985A1", yAxisID: "yLight", pointRadius: 0 }
+  ] },
+  options: { scales: {
+    x: { ticks: { maxTicksLimit: 8 } },
+    yTemp: { position: "left" },
+    yLight: { position: "right", min: 0, max: 1023, grid: { drawOnChartArea: false } }
+  } }
+});
+
+document.getElementById("datePicker").addEventListener("change", async e => {
+  if (!e.target.value) return;
+  const start = new Date(e.target.value + "T00:00");
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+  const res = await fetch(`/api/range?start=${start.toISOString()}&end=${end.toISOString()}`);
+  if (!res.ok) return console.error("Unable to load that day");
+  const readings = await res.json();
+  dayChart.data.labels = readings.map(r => new Date(r.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+  dayChart.data.datasets[0].data = readings.map(r => r.temp);
+  dayChart.data.datasets[1].data = readings.map(r => r.light);
+  dayChart.update();
+});
 
 createChart();
 createAverageChart();

@@ -10,6 +10,14 @@ export async function addReading(brightness, temp) {
   );
 }
 
+export async function getReadingsBetween(start, end) {
+  const rows = await db.query(
+    "SELECT brightness, temp, recorded_at FROM readings WHERE recorded_at >= ? AND recorded_at < ? ORDER BY recorded_at",
+    [start, end]
+  );
+  return rows.map(r => ({ light: Number(r.brightness), temp: Number(r.temp), created_at: r.recorded_at }));
+}
+
 // The latest readings, oldest first (for the line chart)
 export async function getRecentReadings(limit) {
   // limit is checked by the route to be a whole number, so it is safe in the SQL
