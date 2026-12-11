@@ -1,37 +1,17 @@
 import express from "express";
-import connection from "./connection.js";
 import { sendSMS } from "./message.js";
-import readingsRouter from './routes/readings.js';   
+import readingsRouter from "./routes/readings.js";
 
 const app = express();
 app.use(express.json());
-app.use(express.static('public'));      
-app.use('/api', readingsRouter);       
+app.use(express.static("public"));  
+app.use("/api", readingsRouter);    
 
 const SPEED_LIMIT = 90;
 const ALERT_COOLDOWN = 30 * 1000;
 
 let lastAlertTime = 0;
 let alertInProgress = false;
-
-const path = require('path');
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.get("/api/sensor", async (req, res) => {
-    try {
-        const results = await connection.query(`
-            SELECT id, recorded_at, brightness, speed
-            FROM readings
-            ORDER BY recorded_at ASC
-        `);
-        res.setHeader("Access-Control-Allow-Origin", "*").json(results);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: "Unable to retrieve sensor data" });
-    }
-});
 
 app.get("/test-sms", async (req, res) => {
     try {
@@ -69,6 +49,7 @@ app.post("/sensor-data", async (req, res) => {
     res.json({ success: true, speed });
 });
 
-app.listen(3000, () => {
-    console.log("Server running on port 3000");
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
