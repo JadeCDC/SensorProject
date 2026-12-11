@@ -1,45 +1,47 @@
-// routes/readings.js
-import { Router } from "express";
-import { addReading, getRecentReadings, getAveragesByHour } from "../models/reading.js";
+// models/reading.js
+// All the SQL for the readings table lives here, so the routes stay short.
+import db from "../connection.js";
 
-const router = Router();
+// Save one reading from the Arduino
+export async function addReading(brightness, temp) {
+  return db.query(
+    "INSERT INTO readings (recorded_at, brightness, temp) VALUES (NOW(), ?, ?)",
+    [brightness, temp]
+  );
+}
 
-// ACTION 1 (insert): the Arduino posts here -> POST /api/events
-router.post("/events", async (req, res) => {
-  const { light, temp } = req.body;
+// The latest readings, oldest first (for the line chart)
+export async function getRecentReadings(limit) {
+  // limit is checked by the route to be a whole number, so it is safe in the SQL
+  const rows = await db.query(
+    `SELECT brightness AS light, temp, recorded_at AS created_at
+     FROM readings
+     ORDER BY recorded_at DESC
+     LIMIT ${limit}`
+  );
+  // mysql2 returns DECIMAL columns as text, so turn them back into numbers
+  return rows.reverse().map(r => ({
+    light: Number(r.light),
+    temp: Number(r.temp),
+    created_at: r.created_at,
+  }));
+}
 
-  if (!Number.isFinite(light) || !Number.isFinite(temp)) {
-    return res.status(400).json({ error: "light and temp must be numbers" });
-  }
-
-  try {
-    await addReading(light, temp);
-    res.status(201).json({ ok: true });   // the Arduino looks for a 2xx
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "database error" });
-  }
-});
-
-// ACTION 2 (dashboard data): latest readings for the line chart -> GET /api/readings
-router.get("/readings", async (req, res) => {
-  const limit = Math.min(Math.max(parseInt(req.query.limit) || 100, 1), 1000);
-  try {
-    res.json(await getRecentReadings(limit));
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "database error" });
-  }
-});
-
-// ACTION 3 (dashboard data): hourly averages for the bar chart -> GET /api/averages
-router.get("/averages", async (req, res) => {
-  try {
-    res.json(await getAveragesByHour());
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "database error" });
-  }
-});
-
-export default router;
+// Average light and temperature for each hour of the day (for the bar chart)
+export async function getAveragesByHour() {
+  const rows = await db.query(
+    `SELECT HOUR(recorded_at) AS hour_of_day,
+            AVG(brightness)   AS avg_light,
+            AVG(temp)         AS avg_temp,
+            COUNT(*)          AS reading_count
+     FROM readings
+     GROUP BY HOUR(recorded_at)
+     ORDER BY hour_of_day`
+  );
+  return rows.map(r => ({
+    hour_of_day: r.hour_of_day,
+    avg_light: Number(r.avg_light),
+    avg_temp: Number(r.avg_temp),
+    reading_count: Number(r.reading_count),
+  }));
+}
