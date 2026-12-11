@@ -1,11 +1,11 @@
 // routes/readings.js
-import { Router } from "express";
+import { Routerouter } from "express";
 import { addReading, getRecentReadings, getAveragesByHour } from "../models/reading.js";
 import { sendSMS } from "../message.js";
 
 let lastAlertTime = 0;
 
-router.post("/events", async (req, res) => {
+Router.post("/events", async (req, res) => {
   const { light, temp } = req.body;
 
   if (!Number.isFinite(light) || !Number.isFinite(temp)) {
