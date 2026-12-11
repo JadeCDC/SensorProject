@@ -45,9 +45,9 @@ router.get("/averages", async (req, res) => {
   try {
     res.json(await getAveragesByHour());
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "database error" });
-  }
+  console.error(err);
+  res.status(500).json({ error: err.code + ": " + err.message });
+}
 });
 
 // Readings for the chosen day -> GET /api/range
