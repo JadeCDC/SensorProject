@@ -8,8 +8,22 @@ async function getSensorData() {
     return await response.json();
 }
 
+async function getAverageData() {
+    const response = await fetch("/api/averages");
+
+    if (!response.ok) {
+        throw new Error("Unable to load average data");
+    }
+
+    return await response.json();
+}
+
 const sensorCanvas = document.getElementById('sensorChart');
+const averageCanvas = document.getElementById('averageChart');
 let sensorChart;
+let averageChart;
+
+// ---------- Line chart: latest readings ----------
 
 // Build the chart empty first, so it shows up even if the server is slow to wake
 function createChart() {
@@ -38,19 +52,13 @@ function createChart() {
         options: {
             scales: {
                 x: {
-                    title: {
-                        display: true,
-                        text: 'Time'
-                    },
+                    title: { display: true, text: 'Time' },
                     ticks: { maxTicksLimit: 8 }
                 },
                 yTemp: {
                     type: 'linear',
                     position: 'left',
-                    title: {
-                        display: true,
-                        text: 'Temperature (°C)'
-                    }
+                    title: { display: true, text: 'Temperature (°C)' }
                 },
                 yLight: {
                     type: 'linear',
@@ -58,20 +66,15 @@ function createChart() {
                     min: 0,
                     max: 1023,
                     grid: { drawOnChartArea: false },
-                    title: {
-                        display: true,
-                        text: 'Light Level'
-                    }
+                    title: { display: true, text: 'Light Level' }
                 }
             },
             interaction: { mode: 'index', intersect: false },
             responsive: true,
-            // maintainAspectRatio: true
         }
     });
 }
 
-// Fetch the latest readings and redraw
 async function updateChart() {
     const readings = await getSensorData();
 
@@ -83,6 +86,65 @@ async function updateChart() {
     sensorChart.update();
 }
 
+// ---------- Bar chart: average by hour of day ----------
+
+function createAverageChart() {
+    averageChart = new Chart(averageCanvas, {
+        type: "bar",
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Average Temperature (°C)',
+                backgroundColor: "#D1345B",
+                yAxisID: 'yTemp',
+                data: []
+            }, {
+                label: 'Average Light Level',
+                backgroundColor: "#1985A1",
+                yAxisID: 'yLight',
+                data: []
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    title: { display: true, text: 'Hour of Day' }
+                },
+                yTemp: {
+                    type: 'linear',
+                    position: 'left',
+                    title: { display: true, text: 'Temperature (°C)' }
+                },
+                yLight: {
+                    type: 'linear',
+                    position: 'right',
+                    min: 0,
+                    max: 1023,
+                    grid: { drawOnChartArea: false },
+                    title: { display: true, text: 'Light Level' }
+                }
+            },
+            responsive: true,
+        }
+    });
+}
+
+async function updateAverageChart() {
+    const averages = await getAverageData();
+
+    averageChart.data.labels = averages.map(a => String(a.hour_of_day).padStart(2, '0') + ':00');
+    averageChart.data.datasets[0].data = averages.map(a => a.avg_temp);
+    averageChart.data.datasets[1].data = averages.map(a => a.avg_light);
+    averageChart.update();
+}
+
+// ---------- Start everything ----------
+
 createChart();
+createAverageChart();
+
 updateChart().catch(console.error);
-setInterval(() => updateChart().catch(console.error), 10000);   // refresh every 10 seconds
+updateAverageChart().catch(console.error);
+
+setInterval(() => updateChart().catch(console.error), 10000);          // line chart: every 10 seconds
+setInterval(() => updateAverageChart().catch(console.error), 60000);   // bar chart: every minute
