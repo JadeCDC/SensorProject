@@ -1,15 +1,14 @@
 <!DOCTYPE html>
+<html lang="en">
 
 <head>
-    <!-- fonts bs -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
         rel="stylesheet">
-    <!-- end fonts bs -->
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sensor Dashboard</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -17,38 +16,25 @@
     <div class="main">
         <h1>Room Reader</h1>
         <div class="dashboard">
-
             <div class="chart-container">
                 <h2>Sensor Readings:</h2>
-                <div class="chart-wrapper">
-                    <canvas id="sensorChart">
-
-                    </canvas>
-                    <p>what if i said i hadnt actually finished anything else haha whoops but at least the twilio stuff
-                        works</p>
-                </div>
+                <canvas id="sensorChart"></canvas>
             </div>
             <div class="chart-container">
                 <h2>Average by Hour of Day:</h2>
-                <div class="chart-wrapper">
-                    <canvas id="averageChart"></canvas>
-                </div>
+                <canvas id="averageChart"></canvas>
             </div>
             <div class="chart-container">
                 <h2>Readings by Day:</h2>
-                <div class="chart-wrapper">
-                    <canvas id="dayChart">
-
-                    </canvas>
-                </div>
-
+                <label for="datePicker">Pick a day:</label>
+                <input type="date" id="datePicker">
+                <canvas id="dayChart"></canvas>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
-
 </body>
 
 </html>
