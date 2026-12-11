@@ -63,6 +63,12 @@ document.getElementById("datePicker").addEventListener("change", async e => {
     }
 });
 
+createChart();
+createSensorChart();
+createAverageChart();
+createdayChart();
+
+
 updateSensorChart().catch(console.error);
 updateAverageChart().catch(console.error);
 setInterval(() => updateSensorChart().catch(console.error), 10000);
