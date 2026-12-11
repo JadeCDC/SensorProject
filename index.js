@@ -11,6 +11,11 @@ const ALERT_COOLDOWN = 30 * 1000;
 let lastAlertTime = 0;
 let alertInProgress = false;
 
+const path = require('path');
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
 app.get("/api/sensor", async (req, res) => {
     try {
         const results = await connection.query(`
