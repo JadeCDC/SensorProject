@@ -35,7 +35,6 @@ export async function getRecentReadings(limit) {
   }));
 }
 
-// Average light and temperature for each hour of the day (for the bar chart)
 export async function getAveragesByHour() {
   const rows = await db.query(
     `SELECT HOUR(recorded_at) AS hour_of_day,
@@ -43,7 +42,7 @@ export async function getAveragesByHour() {
             AVG(temp)         AS avg_temp,
             COUNT(*)          AS reading_count
      FROM readings
-     GROUP BY HOUR(recorded_at)
+     GROUP BY hour_of_day
      ORDER BY hour_of_day`
   );
   return rows.map(r => ({
