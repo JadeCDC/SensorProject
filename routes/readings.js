@@ -1,46 +1,44 @@
-import { Router } from 'express';
-import db from '../connection.js';   
+// routes/readings.js
+import { Router } from "express";
+import { addReading, getRecentReadings, getAveragesByHour } from "../models/reading.js";
 
 const router = Router();
 
-router.post('/events', async (req, res) => {
+// ACTION 1 (insert): the Arduino posts here -> POST /api/events
+router.post("/events", async (req, res) => {
   const { light, temp } = req.body;
 
   if (!Number.isFinite(light) || !Number.isFinite(temp)) {
-    return res.status(400).json({ error: 'light and temp must be numbers' });
+    return res.status(400).json({ error: "light and temp must be numbers" });
   }
 
   try {
-    await db.query(
-      'INSERT INTO readings (recorded_at, brightness, temp) VALUES (NOW(), ?, ?)',
-      [light, temp]
-    );
-    res.status(201).json({ ok: true });   
+    await addReading(light, temp);
+    res.status(201).json({ ok: true });   // the Arduino looks for a 2xx
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'database error' });
+    res.status(500).json({ error: "database error" });
   }
 });
 
-router.get('/readings', async (req, res) => {
+// ACTION 2 (dashboard data): latest readings for the line chart -> GET /api/readings
+router.get("/readings", async (req, res) => {
   const limit = Math.min(Math.max(parseInt(req.query.limit) || 100, 1), 1000);
-
   try {
-    const rows = await db.query(
-      `SELECT brightness AS light, temp, recorded_at AS created_at
-       FROM readings
-       ORDER BY recorded_at DESC
-       LIMIT ${limit}`
-    );
-    const readings = rows.reverse().map(r => ({
-      light: Number(r.light),
-      temp: Number(r.temp),
-      created_at: r.created_at,
-    }));
-    res.json(readings);   
+    res.json(await getRecentReadings(limit));
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'database error' });
+    res.status(500).json({ error: "database error" });
+  }
+});
+
+// ACTION 3 (dashboard data): hourly averages for the bar chart -> GET /api/averages
+router.get("/averages", async (req, res) => {
+  try {
+    res.json(await getAveragesByHour());
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "database error" });
   }
 });
 

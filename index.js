@@ -1,11 +1,21 @@
 import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
 import { sendSMS } from "./message.js";
 import readingsRouter from "./routes/readings.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));   // ES modules have no __dirname, so build it
+
 const app = express();
 app.use(express.json());
-app.use(express.static("public"));  
-app.use("/api", readingsRouter);    
+
+// ACTION 4 (dashboard page): GET / sends the dashboard
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+app.use(express.static("public"));   // styles.css, script.js, etc.
+app.use("/api", readingsRouter);     // adds POST /api/events and GET /api/readings
 
 const SPEED_LIMIT = 90;
 const ALERT_COOLDOWN = 30 * 1000;
