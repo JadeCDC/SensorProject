@@ -2,11 +2,10 @@
 import { Router } from "express";
 import { addReading, getRecentReadings, getAveragesByHour } from "../models/reading.js";
 import { sendSMS } from "../message.js";
+import { sendSMS } from "../message.js";
+
 let lastAlertTime = 0;
 
-const router = Router();
-
-// ACTION 1 (insert): the Arduino posts here -> POST /api/events
 router.post("/events", async (req, res) => {
   const { light, temp } = req.body;
 
@@ -16,13 +15,18 @@ router.post("/events", async (req, res) => {
 
   try {
     await addReading(light, temp);
-    res.status(201).json({ ok: true });   // the Arduino looks for a 2xx
+
+    if (temp > 28 && Date.now() - lastAlertTime > 30 * 60 * 1000) {
+      lastAlertTime = Date.now();
+      sendSMS().catch(err => console.error("SMS error:", err.message));
+    }
+
+    res.status(201).json({ ok: true });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "database error" });
   }
 });
-
 if (temp > 28 && Date.now() - lastAlertTime > 30 * 60 * 1000) {
   lastAlertTime = Date.now();
   sendSMS().catch(err => console.error("SMS error:", err.message));
