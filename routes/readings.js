@@ -2,7 +2,6 @@
 import { Router } from "express";
 import { addReading, getRecentReadings, getAveragesByHour } from "../models/reading.js";
 import { sendSMS } from "../message.js";
-import { sendSMS } from "../message.js";
 
 let lastAlertTime = 0;
 
