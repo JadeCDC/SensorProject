@@ -11,7 +11,7 @@ const ALERT_COOLDOWN = 30 * 1000;
 let lastAlertTime = 0;
 let alertInProgress = false;
 
-app.get("/", async (req, res) => {
+app.get("/api/sensor", async (req, res) => {
     try {
         const results = await connection.query(`
             SELECT id, recorded_at, brightness, speed
